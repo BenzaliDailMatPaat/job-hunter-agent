@@ -4,6 +4,8 @@ An n8n agent that finds part-time remote AI automation jobs, scores them against
 
 Built with n8n (self-hosted in Docker), a local LLM (qwen3:8b via Ollama), Google Sheets and Telegram.
 
+**Read the 2-minute case study:** [docs/case-study.md](docs/case-study.md)
+
 ![Workflow overview](docs/screenshots/01-workflow-overview.png)
 <!-- screenshot placeholder: the "Job Hunter - Process" workflow in the n8n editor -->
 
