@@ -23,10 +23,11 @@ An n8n agent that pulls remote AI automation jobs from official APIs, accepts pa
 | Job source research | `docs/sources.md` |
 
 ## How the pieces fit
-- **Daily:** Schedule (9:20, 12:20, 15:20, 18:20) → Read run log → "Ran Today?" (skip if a `| daily |` line exists for today) → 8 HTTP nodes (Remote OK, Himalayas x2, Jobicy, Remotive, WWR RSS x2, 4dayweek.io, each `executeOnce` + continue on error) → `Collect Jobs` (Code: one format) → calls Process with `jobsJson`, `mode=daily`.
+- **Daily:** Schedule (9:20, 12:20, 15:20, 18:20) → Read run log → "Ran Today?" (skip if a `| daily |` line exists for today) → 10 HTTP nodes (Remote OK, Himalayas x4: `n8n`, `ai automation`, `automation specialist`, `chatbot`, then Jobicy, Remotive, WWR RSS x2, 4dayweek.io, each `executeOnce` + continue on error) → `Collect Jobs` (Code: one format) → calls Process with `jobsJson`, `mode=daily`.
 - **Paste:** Form trigger (path `job-paste`) → `Build Job` (Code) → calls Process with `mode=paste`.
 - **Process:** Input → read seen list, profile, prompt → `Score Jobs` (Code, all tuning in the SETTINGS block at the top) → `Has Jobs?` → `Ask Qwen` (Ollama `/api/chat`, `format: json`, `think: false`) → `Build Note` (Code: parses JSON, enforces screening word / portfolio line / name, builds note + sheet row) → save note → `Sheet Set?` → `Add to Sheet` → `Digest` (Code, runs once) → Telegram + run log + seen list.
-- Daily mode: drops jobs the Philippines can't apply for, already-seen jobs, and scores under 45; max 5 drafts. Paste mode: always drafts and only flags problems.
+- Daily mode: drops jobs the Philippines can't apply for, already-seen jobs, and scores under 60 (was 45 until 2026-11-30); max 5 drafts.
+- Sheet tracking: the agent writes up to `Note` with `Status: new`. The owner fills `Applied` and `Follow-up` (dates) and moves `Status` through new, applied, replied, interview, rejected, skipped. Paste mode: always drafts and only flags problems.
 
 ## How to change things
 1. Edit in the n8n editor at http://localhost:5680 (easiest), test, then publish.
@@ -49,7 +50,8 @@ An n8n agent that pulls remote AI automation jobs from official APIs, accepts pa
 - [ ] Add a "Telegram paste": the bot accepts `job: <post>` and runs Process. Needs a Telegram Trigger, which needs a public URL (tunnel), so it's bigger than it looks.
 - [ ] Weekly stats message: how many jobs, average score, how many applied (read the sheet's Status column).
 - [ ] Archive the one-time workflow "Job Hunter - TEST new sources (one-time)" in the n8n UI (used on 2026-11-13 to test WWR and 4dayweek.io).
-- [ ] Add more Himalayas searches (for example `q=zapier`, `q=chatbot`) in Daily, one HTTP node each, plus a line in `Collect Jobs`.
+- [x] 2026-11-30: added Himalayas searches `automation specialist` and `chatbot` (one HTTP node each, plus the list in `Collect Jobs`). First run after: 548 fetched, 261 open to PH, 3 drafts (77, 90, 91).
+- [x] 2026-11-30: `minScore` raised from 45 to 60; `Applied` and `Follow-up` columns added to the sheet.
 - [ ] Tune SETTINGS in `Score Jobs` after a week of real results (which jobs were good but scored low?).
 
 ## Bigger tasks (worth a stronger model)
@@ -63,10 +65,10 @@ An n8n agent that pulls remote AI automation jobs from official APIs, accepts pa
 - [x] Google credential created (service account from the content-studio project), sheet "Job Hunter" with tab `Jobs` shared as Editor, `GOOGLE_SHEET_ID` in `.env`. Tested 2026-11-13: row added
 - [x] Telegram credential selected in Process (Send Digest) and Error Alert (Send Alert). Add to Sheet uses the Google one.
 - [x] Workflows published, end-to-end tests passed in this container on 2026-11-13 (paste: 84/100 in 15 s; daily: 164 fetched, 76 open to PH, 5 drafts in 38 s; Telegram digest received)
-- [x] Pushed to GitHub (public): https://github.com/zaliii27/job-hunter-agent
+- [x] Pushed to GitHub (public): https://github.com/BenzaliDailMatPaat/job-hunter-agent
 - [ ] Put the real portfolio URL and rate in `profile/skills-profile.md`
 
 ## Known issues
 - Fixed 2026-11-13: drafts sometimes claimed tools not in the profile (AWS, OpenAI) and guessed pronouns. Now the prompt forbids it, `Build Note` replaces he/she with the name, and a claim check (TOOLS list in `Build Note`) adds a "draft claims X, not in your profile" warning to the note, sheet and Telegram. Add tools to that list when you see new ones. Re-tested on the Kreative Media job: clean draft.
 - qwen3:8b sometimes writes a proposal line in the client's voice ("We're a small shop..."). Fix it when reviewing; a prompt fix is in "Bigger tasks".
-- With `minScore` 45, weak matches (for example an ML inference role at 62) can fill the last draft slots. Consider 60 to 65 after a week of results.
+- With `minScore` 45, weak matches (for example an ML inference role at 62) filled the last draft slots. Raised to 60 on 2026-11-30; check after a week whether good jobs now get cut.

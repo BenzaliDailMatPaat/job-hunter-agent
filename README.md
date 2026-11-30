@@ -94,7 +94,8 @@ You need: Docker Desktop, [Ollama](https://ollama.com) with `ollama pull qwen3:8
    Then open `Job Hunter - Process` and `Job Hunter - Error Alert` and select your credentials in the nodes with a red warning.
 
 5. **Google Sheets (optional):** create a sheet with a tab named `Jobs` and this first row:
-   `Date, Score, Title, Company, Source, Type, Location, Pay, Link, Matched, Flags, Fit, Gaps, Draft, Status, Note`.
+   `Date, Score, Title, Company, Source, Type, Location, Pay, Link, Matched, Flags, Fit, Gaps, Draft, Status, Note, Applied, Follow-up`.
+   The agent fills everything up to `Note` and sets `Status` to `new`. `Applied` and `Follow-up` are yours: when you send a proposal, set Status to `applied`, type the date in `Applied`, and put the date to check back (about 5 days later) in `Follow-up`. Tip: make `Status` a dropdown (`new, applied, replied, interview, rejected, skipped`) and color `Follow-up` when the date arrives.
    Create a Google Cloud service account with the Sheets API enabled. Add it in n8n as **Google Service Account API**, share the sheet with its email as Editor, put the Sheet ID in `.env`, then run `docker compose up -d` again. Without a Sheet ID the agent skips this step.
 
 6. **Make it yours:** edit [profile/skills-profile.md](profile/skills-profile.md) (only true facts) and, if you like, the scoring settings at the top of the `Score Jobs` node.

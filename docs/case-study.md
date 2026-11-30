@@ -82,7 +82,7 @@ There are 4 n8n workflows: **Daily** (fetches jobs once a day), **Paste** (a for
 
 - An 8B local model writes decent but sometimes generic drafts. Every draft needs a human edit.
 - The free APIs lean toward full-time developer jobs. Most part-time VA gigs still come in through the paste form.
-- The score bar of 45 lets weak matches (like an ML engineer role at 62) fill the last slots. I plan to raise it to 60 after more data.
+- The score bar of 45 let weak matches (like an ML engineer role at 62) fill the last slots. After the first weeks I raised it to 60 and added searches for "automation specialist" and "chatbot" roles.
 
 ## 8. What I learned
 
@@ -94,7 +94,7 @@ There are 4 n8n workflows: **Daily** (fetches jobs once a day), **Paste** (a for
 ## 9. What's next
 
 - Retune the scoring after a few weeks of real applications: which good jobs scored low?
-- Add `Status` and `Follow-up` tracking to the sheet.
+- Use the sheet's `Status`, `Applied` and `Follow-up` columns to see which kinds of jobs actually reply.
 - Improve the proposal prompt and test it on 5 saved jobs, before and after.
 
 ---
