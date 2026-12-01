@@ -6,6 +6,10 @@ Built with n8n (self-hosted in Docker), a local LLM (qwen3:8b via Ollama), Googl
 
 **Read the 2-minute case study:** [docs/case-study.md](docs/case-study.md)
 
+
+https://github.com/user-attachments/assets/6ab865f2-9294-41e2-868c-123c08ec65da
+
+
 ![Workflow overview](docs/screenshots/01-workflow-overview.png)
 <!-- screenshot placeholder: the "Job Hunter - Process" workflow in the n8n editor -->
 
